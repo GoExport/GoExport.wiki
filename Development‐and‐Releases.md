@@ -66,7 +66,7 @@ python -m pip install -r requirements.txt
 python -m PyInstaller GoExport-GUI.spec --noconfirm --clean
 ```
 
-The GUI must be placed beside a matching GoExport CLI release/runtime to perform exports. See [GUI Guide](GUI-Guide).
+The GUI must be placed beside a matching GoExport CLI release/runtime to perform exports. See [GUI Guide](GUI‐Guide).
 
 ## Release process
 
