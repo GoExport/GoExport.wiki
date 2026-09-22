@@ -1,0 +1,103 @@
+# Troubleshooting
+
+Run `GoExport doctor` first. It is the quickest way to distinguish an incomplete release, missing Linux library, bad runtime override, and platform capture problem.
+
+```sh
+./GoExport doctor
+./GoExport --verbose doctor
+```
+
+When reporting a problem, include your operating system, GoExport version, the complete command or GUI preset, and the details log. Remove private server addresses, account IDs, and tokens first.
+
+## Setup and runtime files
+
+### `GoExport` or `GoExport.exe` cannot be found by the GUI
+
+Keep the GUI and CLI in the same release folder. The GUI searches beside itself, then `GoExport/`, then `dist/GoExport-GUI/`. For an unusual layout, set `GOEXPORT_EXECUTABLE` to the absolute path of the CLI before starting the GUI. See [GUI Guide](GUI-Guide).
+
+### Doctor reports missing Chromium, ChromeDriver, Flash, FFmpeg, or resources
+
+You likely moved one executable out of the archive or have a partial source checkout. Re-extract the full release. For source use, run:
+
+```sh
+python -m pip install -r requirements.txt
+python scripts/download_dependencies.py
+python main.py doctor
+```
+
+If you intentionally use alternate binaries, pass their paths to `doctor` using `--chrome-path`, `--chromedriver-path`, `--flash-plugin-path`, and `--ffmpeg-path` before using those same overrides for recording.
+
+### Linux doctor reports missing Chromium libraries
+
+Install the named system packages using your distribution's package manager, then run doctor again. GoExport obtains the missing library names by running `ldd` against its bundled Chromium; the exact package names differ between distributions.
+
+## Player and server errors
+
+### The movie never loads, or `Timed out waiting for the Flash player to become ready`
+
+Check all of the following:
+
+1. The target server is running and reachable at the configured **Server URL**.
+2. The API, SWF, store, and theme paths match the server version/preset.
+3. The movie ID is correct.
+4. The selected Flash plugin exists and its version matches the plugin build.
+
+Use `--verbose` or enable **Verbose logging** in the GUI. On player-readiness timeout, GoExport tries to save `player_ready_timeout.png` in the working directory. The screenshot can reveal a bad URL, Flash permission page, or server error.
+
+`--no-flash-timeout` only makes GoExport wait indefinitely. It is useful for a slow but working player, not a fix for an incorrect URL or broken Flash plugin.
+
+### The wrong server settings are being used
+
+Choose the preset first, then edit advanced fields. Selecting a preset later reloads those values. For repeatable CLI settings, edit `config.toml`; for repeatable GUI settings, edit `presets.toml`.
+
+### A placeholder is unresolved or circular
+
+Every `{name}` must be either a runtime field (`{user_id}` or `{movie_id}`) or an alias defined in `[replacements]`/`--replacement`. Verify spelling and remove circular definitions such as `first = "{second}"` plus `second = "{first}"`.
+
+## Capture and audio
+
+### `This platform does not support screen capture`
+
+The PyScap backend could not initialize. On Linux, make sure an X11 display or Xvfb is available; GoExport sets `SCAP_BACKEND=x11`. On macOS, grant screen-recording permission. Re-run `doctor` and include verbose logs in an issue if the platform should be supported.
+
+### macOS reports screen-capture permission denied
+
+Allow GoExport under **System Settings → Privacy & Security → Screen Recording**, then fully quit and restart the application. If you run a different build or executable path later, macOS may treat it as a different application and request permission again.
+
+### macOS cannot identify the Chromium capture window or reports an invalid capture parameter
+
+macOS window capture remains experimental. Close other GoExport/Chromium windows, grant permission, and try again. GoExport gives its capture window a temporary unique identity before fullscreen to reduce ambiguous matching, but macOS can still fail while creating a window stream. Include the exact error and macOS version in an issue; display capture working does not guarantee window capture will work.
+
+### Linux recording opens but captures the wrong/blank area
+
+GoExport uses the X11 display as its capture target because the X11 backend does not enumerate windows. Let it start its virtual display where possible, avoid switching displays during an export, and make sure `DISPLAY` points to the intended X11 session when Xvfb cannot start.
+
+### `Capture WIDTHxHEIGHT is smaller than requested output WIDTHxHEIGHT`
+
+The capture backend produced fewer physical pixels than requested. Choose a lower `-r` resolution, use a larger display/VM framebuffer, or adjust the display scaling so Chromium can render at the desired physical size. GoExport crops captures to the selected output; it does not upscale them.
+
+### Video has no audio or A/V timing is off
+
+GoExport requests system audio from the capture backend and aligns the first audio buffer to the video timestamp. Verify that the host audio stack is running and that the movie itself produces system audio. Linux PipeWire/Pulse configurations and virtual machines can introduce latency. Test a short recording at the default 1280×720/24 fps, retain the temporary `.video.mkv`/`.audio.wav` files after a failure, and include logs rather than assuming FFmpeg caused it.
+
+### Recording stops too early or too late
+
+The player exposes start/stop markers, but a native capture read can already have queued frames when a marker is seen. A small boundary difference is a known limitation. Verify the movie timeline and player compatibility before filing an issue.
+
+## Output and FFmpeg
+
+### Output file has no extension
+
+Use `-out name` normally. GoExport adds `.mp4`, `.mov`, or `.mkv` when it is missing. If the output name already ends in the selected format, it leaves it unchanged.
+
+### Outro append fails
+
+Make sure both the main recording and custom outro exist. The outro must have audio as well as video because FFmpeg concatenation combines both streams. Try `--no-outro` to confirm the core recording succeeds, then re-encode or replace the custom outro.
+
+### Frame-by-frame export conflicts with another run
+
+The alpha exporter uses `output.mkv`, `audio.wav`, and `final_output.<format>` in the current working directory. Run each export from a separate working folder and do not start two from the same one.
+
+## Getting help
+
+Search [open issues](https://github.com/GoExport/GoExport/issues) first, then open a new issue with reproducible steps. Do not attach private movies, credentials, or full browser profiles.
