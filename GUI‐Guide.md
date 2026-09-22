@@ -28,7 +28,7 @@ Some presets have browser-picker rules. Their **Browse** button opens an embedde
 - The matched ID is shown at the bottom of the dialog before selection.
 - Cookies persist only for the current GUI session.
 
-If the button is disabled, the selected preset has no matching URL rule for that field. Enter the ID manually or add a rule to `presets.toml`; see [GUI Presets and Browser Picker](GUI-Presets-and-Browser-Picker).
+If the button is disabled, the selected preset has no matching URL rule for that field. Enter the ID manually or add a rule to `presets.toml`; see [GUI Presets and Browser Picker](GUI‐Presets‐and‐Browser‐Picker).
 
 ## Advanced options
 
