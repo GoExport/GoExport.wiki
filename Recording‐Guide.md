@@ -4,17 +4,26 @@
 
 By default, it records at 1280×720 and 24 fps, writes an MP4, and appends `resources/outro.mp4`.
 
+<<<<<<< HEAD
 ## Optional OBS backend
 
 OBS Studio can be used instead of PyScap on macOS 13+, Windows, and Linux/X11.
 Start OBS, enable its WebSocket server, grant any operating-system capture
 permission, and provide the password through `GOEXPORT_OBS_PASSWORD`:
+=======
+## Optional OBS backend on macOS
+
+On macOS 13 or newer, OBS Studio can be used instead of PyScap. Start OBS,
+enable its WebSocket server, grant OBS Screen Recording permission, and provide
+the password through `GOEXPORT_OBS_PASSWORD`:
+>>>>>>> e151b4e7082cd6c11b3ed130471760dc5b6a0f34
 
 ```sh
 GOEXPORT_OBS_PASSWORD='your-password' ./GoExport record \
   -id MOVIE_ID --capture-backend obs -out my_video --no-outro
 ```
 
+<<<<<<< HEAD
 The backend captures the uniquely titled GoExport Chromium window. It uses
 macOS Screen Capture with window audio, Windows Window Capture with application
 audio, or Xcomposite Window Capture plus PulseAudio output capture on Linux.
@@ -24,6 +33,15 @@ creates a persistent GoExport-owned profile and scene collection and restores
 the user's previous selections during normal cleanup. These resources are
 intentionally never automatically deleted. OBS is optional and is not bundled
 or launched by GoExport.
+=======
+The OBS backend captures the uniquely titled GoExport Chromium window with the
+macOS Screen Capture source, including its application audio. It creates a
+persistent GoExport-owned profile and scene collection and restores the user's
+previous selections during normal cleanup. These resources are intentionally
+never automatically deleted. OBS is optional and is not bundled or launched by
+GoExport. Windows and Linux continue to use PyScap until their OBS window/audio
+strategies have been validated.
+>>>>>>> e151b4e7082cd6c11b3ed130471760dc5b6a0f34
 
 ## Basic command
 

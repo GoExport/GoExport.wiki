@@ -41,7 +41,11 @@ This is the recommended recorder. `-id`/`--movie-id` is required.
 | `-r`, `--resolution WIDTHxHEIGHT` | `1280x720` | Requested recording output size. |
 | `--no-outro` | off | Do not append an outro. |
 | `--use-outro PATH` | bundled outro | Video to append after recording. |
+<<<<<<< HEAD
 | `--capture-backend {pyscap,obs}` | `pyscap` | Capture engine. OBS supports macOS 13+, Windows, and Linux/X11. |
+=======
+| `--capture-backend {pyscap,obs}` | `pyscap` | Capture engine. OBS is currently supported on macOS 13+. |
+>>>>>>> e151b4e7082cd6c11b3ed130471760dc5b6a0f34
 | `--obs-host HOST` | `127.0.0.1` | OBS WebSocket host. |
 | `--obs-port PORT` | `4455` | OBS WebSocket port. |
 | `--obs-profile NAME` | `GoExport` | Persistent GoExport-owned OBS profile. |
