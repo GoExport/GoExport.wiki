@@ -1,2 +1,43 @@
-## Welcome to the GoExport Wiki
-Here is where you'll find all documentation and help regarding GoExport.
+# GoExport Wiki
+
+GoExport exports GoAnimate and Wrapper Offline movies using a Flash-enabled Chromium 87 runtime. It is intended for projects that still need a PPAPI Flash player, rather than modern web-video sites.
+
+There are two export pipelines:
+
+| Pipeline | Use it when | Status |
+| --- | --- | --- |
+| **Record** | You want the movie exactly as it plays, including its normal audio and timing. | Recommended |
+| **Frame-by-frame export** | You have movie XML plus local UGC/theme assets and need locally rebuilt audio. | Alpha |
+
+Most people should use **Record** through the included GoExport GUI. The GUI is a launcher for the CLI's `record` command; it does not include its own browser, Flash player, capture backend, or encoder.
+
+## Start here
+
+1. Download the archive for your operating system from [Releases](https://github.com/GoExport/GoExport/releases).
+2. Extract the entire archive. Do not move only `GoExport` or `GoExport.exe`.
+3. Start Wrapper Offline or the compatible server you plan to use.
+4. Run `GoExport doctor` from the extracted folder.
+5. Open `GoExport-GUI` and choose a preset, enter a movie ID, and export.
+
+The bundled releases include the CLI, GUI, editable `config.toml` and `presets.toml`, Chromium, ChromeDriver, Flash, FFmpeg, resources, and license files. The browser and player are deliberately old because PPAPI Flash support was removed from newer Chromium releases.
+
+## Documentation
+
+- [Installation and Setup](Installation-and-Setup)
+- [Recording Guide](Recording-Guide)
+- [GUI Guide](GUI-Guide)
+- [CLI Reference](CLI-Reference)
+- [Configuration](Configuration)
+- [GUI Presets and Browser Picker](GUI-Presets-and-Browser-Picker)
+- [Frame-by-Frame Export](Frame-by-Frame-Export)
+- [Automation and JSON Output](Automation-and-JSON-Output)
+- [Troubleshooting](Troubleshooting)
+- [Development and Releases](Development-and-Releases)
+
+## Important expectations
+
+- GoExport supports Windows, Linux x64, and Intel macOS x64 release builds. Apple Silicon is not a native release target.
+- On macOS, the operating system must grant screen-recording permission. Window capture is still platform-sensitive and should be considered experimental.
+- On Linux, recording uses PyScap's X11 backend. A working X11 display and/or Xvfb is required; Wayland-only setups are not a supported capture path.
+- `record` captures system audio. A silent recording can be caused by the host audio stack or capture backend, not necessarily by the movie itself.
+- This project is for exporting content you are permitted to access and render.
