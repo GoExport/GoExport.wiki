@@ -23,16 +23,16 @@ The bundled releases include the CLI, GUI, editable `config.toml` and `presets.t
 
 ## Documentation
 
-- [Installation and Setup](Installation-and-Setup)
-- [Recording Guide](Recording-Guide)
-- [GUI Guide](GUI-Guide)
-- [CLI Reference](CLI-Reference)
+- [Installation and Setup](Installation‐and‐Setup)
+- [Recording Guide](Recording‐Guide)
+- [GUI Guide](GUI‐Guide)
+- [CLI Reference](CLI‐Reference)
 - [Configuration](Configuration)
-- [GUI Presets and Browser Picker](GUI-Presets-and-Browser-Picker)
-- [Frame-by-Frame Export](Frame-by-Frame-Export)
-- [Automation and JSON Output](Automation-and-JSON-Output)
+- [GUI Presets and Browser Picker](GUI‐Presets‐and‐Browser‐Picker)
+- [Frame-by-Frame Export](Frame‐by‐Frame‐Export)
+- [Automation and JSON Output](Automation‐and‐JSON‐Output)
 - [Troubleshooting](Troubleshooting)
-- [Development and Releases](Development-and-Releases)
+- [Development and Releases](Development‐and‐Releases)
 
 ## Important expectations
 
