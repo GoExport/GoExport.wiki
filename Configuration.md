@@ -33,6 +33,15 @@ plugin_version = "32.0.0.371"
 [replacements]
 owner_id = "{user_id}"
 asset_owner = "users/{user_id}"
+
+[recording]
+backend = "pyscap"
+
+[obs]
+host = "127.0.0.1"
+port = 4455
+profile = "GoExport"
+scene_collection = "GoExport"
 ```
 
 Use the correct path separators and executable/plugin names for your operating system. It is normally safer to leave `[browser]` and `[flash]` commented out so the bundled platform-specific defaults are used.
@@ -46,6 +55,8 @@ Use the correct path separators and executable/plugin names for your operating s
 | `[browser]` | `chrome`, `chromedriver`, `ffmpeg`, `electron` | Paths are non-empty strings; relative paths resolve from the GoExport folder. `electron` is boolean. |
 | `[flash]` | `plugin_path`, `plugin_version` | Non-empty string path/version. |
 | `[replacements]` | aliases | Every alias name starts with a letter or `_` and then uses only letters, numbers, or `_`. Values are strings. |
+| `[recording]` | `backend` | `pyscap` (default) or `obs`. OBS supports macOS 13+, Windows, and Linux/X11. |
+| `[obs]` | `host`, `port`, `profile`, `scene_collection` | WebSocket connection and persistent GoExport-owned resource names. Put the password in `GOEXPORT_OBS_PASSWORD`; it is not read from TOML. |
 
 An invalid TOML document, wrong value type, unsupported video format, or invalid replacement name stops GoExport at startup with a configuration error. `doctor` is a quick way to check the effective runtime paths after editing.
 
