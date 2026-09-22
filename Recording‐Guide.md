@@ -73,4 +73,4 @@ Flashvars use `NAME=VALUE&NAME=VALUE` syntax. If a name appears more than once, 
 - The stop boundary is the first frame retrieved after the player stop marker is observed. Exact marker-to-frame alignment is not guaranteed.
 - On Linux, capture is from the X11 display rather than an enumerated browser window. On Windows and macOS it locates the browser window, with macOS window identity handled specially around fullscreen.
 
-For options not shown here, use [CLI Reference](CLI-Reference). For GUI use, see [GUI Guide](GUI-Guide).
+For options not shown here, use [CLI Reference](CLI‐Reference). For GUI use, see [GUI Guide](GUI‐Guide).
