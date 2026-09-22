@@ -13,7 +13,7 @@ When reporting a problem, include your operating system, GoExport version, the c
 
 ### `GoExport` or `GoExport.exe` cannot be found by the GUI
 
-Keep the GUI and CLI in the same release folder. The GUI searches beside itself, then `GoExport/`, then `dist/GoExport-GUI/`. For an unusual layout, set `GOEXPORT_EXECUTABLE` to the absolute path of the CLI before starting the GUI. See [GUI Guide](GUI-Guide).
+Keep the GUI and CLI in the same release folder. The GUI searches beside itself, then `GoExport/`, then `dist/GoExport-GUI/`. For an unusual layout, set `GOEXPORT_EXECUTABLE` to the absolute path of the CLI before starting the GUI. See [GUI Guide](GUI‐Guide).
 
 ### Doctor reports missing Chromium, ChromeDriver, Flash, FFmpeg, or resources
 
