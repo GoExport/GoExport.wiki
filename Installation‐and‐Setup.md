@@ -71,7 +71,7 @@ python -m pip install -r requirements.txt
 python gui_main.py
 ```
 
-The GUI source checkout still needs a built or released GoExport executable in one of the locations it searches. See [GUI Guide](GUI-Guide) for the exact locations and an environment-variable override.
+The GUI source checkout still needs a built or released GoExport executable in one of the locations it searches. See [GUI Guide](GUI‐Guide) for the exact locations and an environment-variable override.
 
 ## Operating-system notes
 
