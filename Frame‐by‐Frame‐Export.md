@@ -2,7 +2,7 @@
 
 `export` is GoExport's alpha frame-by-frame pipeline. Unlike `record`, it does not rely on captured system audio. It renders browser screenshots into H.264 video, parses the movie XML, resolves local sound assets, builds an audio timeline, and muxes them together.
 
-Use it only when you have the movie XML and the corresponding UGC/theme asset folders. For typical Wrapper Offline exports, use [Recording Guide](Recording-Guide) instead.
+Use it only when you have the movie XML and the corresponding UGC/theme asset folders. For typical Wrapper Offline exports, use [Recording Guide](Recording‐Guide) instead.
 
 ## Requirements
 
@@ -43,4 +43,4 @@ The output is `final_output.<format>` in the **current working directory**. It u
 - The renderer, browser resolution guard, Flash player, local assets, and FFmpeg must all agree on the movie data and display size.
 - Video commands currently encode H.264 video with YUV 4:2:0 and use AAC audio at muxing time.
 
-Use `--verbose` before `export` for additional logs. For machine-readable progress, add `--json` before `export`; see [Automation and JSON Output](Automation-and-JSON-Output).
+Use `--verbose` before `export` for additional logs. For machine-readable progress, add `--json` before `export`; see [Automation and JSON Output](Automation‐and‐JSON‐Output).
