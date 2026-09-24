@@ -84,7 +84,7 @@ python -m pip install -r requirements.txt
 python -m PyInstaller GoExport-GUI.spec --noconfirm --clean
 ```
 
-The Linux release workflow additionally runs `packaging/build_appimage.sh`. It creates a PyInstaller one-directory payload, arranges it as an AppDir, and packages `GoExport-GUI-x86_64.AppImage` with a pinned, SHA-256-verified `appimagetool`. This step must run on Linux; a Windows GUI build does not validate the AppImage.
+The Linux release workflow additionally runs `packaging/build_appimage.sh`. It creates a PyInstaller one-directory payload, verifies that Qt's XCB plugin and its bundled `libxcb-cursor.so.0` dependency are complete, arranges the payload as an AppDir, and packages `GoExport-GUI-x86_64.AppImage` with a pinned, SHA-256-verified `appimagetool`. CI launches the finished GUI under Xvfb with `--smoke-test`, so merely producing a readable AppImage is not considered a successful build. This step must run on Linux; a Windows GUI build does not validate the AppImage.
 
 The GUI must be placed beside a matching GoExport CLI release/runtime to perform exports. See [GUI Guide](GUI‐Guide).
 

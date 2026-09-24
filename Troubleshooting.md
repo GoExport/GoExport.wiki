@@ -60,7 +60,7 @@ Install the named system packages using your distribution's package manager, the
 
 Keep `GoExport-GUI-x86_64.AppImage` in the same extracted release folder as the `GoExport` CLI. The GUI resolves “beside the application” from the outer AppImage file, not its temporary mount. For a custom layout, set `GOEXPORT_EXECUTABLE` to the absolute CLI path.
 
-If the AppImage itself cannot initialize Qt, verify that it is executable and that the host provides the fundamental libraries expected by AppImage and Qt. Do not add startup-time `sudo apt install` commands; report the missing host library and distribution instead.
+If the AppImage itself cannot initialize Qt, verify that it is executable and report the complete platform-plugin error and distribution. Release builds bundle Qt's XCB cursor dependency and run a real GUI startup check under Xvfb; an error naming `libxcb-cursor.so.0` therefore indicates an incomplete or older AppImage rather than a package users are expected to install. Fundamental components such as libc remain host-provided. Do not add startup-time `sudo apt install` commands.
 
 ## Player and server errors
 
