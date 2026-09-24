@@ -5,7 +5,7 @@ Run `GoExport --help`, `GoExport record --help`, or `GoExport export --help` for
 Global options must appear **before** the command:
 
 ```sh
-./GoExport --verbose --json record -id MOVIE_ID
+./GoExport --verbose --json -y record -id MOVIE_ID
 ```
 
 ## Global options
@@ -15,6 +15,22 @@ Global options must appear **before** the command:
 | `-v`, `--version` | Print the GoExport version and exit. |
 | `--verbose` | Enable detailed diagnostic logging. |
 | `--json` | Write newline-delimited JSON events to stdout. Logs go to stderr. |
+| `-y`, `--yes` | Automatically approve installation or repair of required GoExport-managed runtime components. |
+
+## Runtime dependency checks
+
+`record` and `export` declare the runtime components they need. Before dispatching either command, GoExport locally verifies its managed Chromium, ChromeDriver, Pepper Flash, and FFmpeg files. Healthy components are not reinstalled.
+
+When a component is missing or incomplete:
+
+- an interactive terminal receives one Rich confirmation for the complete repair set;
+- `-y` or `--yes` installs or repairs the set without prompting;
+- a non-interactive process without `-y` exits instead of waiting for input; and
+- `--json -y` remains fully non-interactive and reserves stdout for JSON Lines.
+
+The automatic manager owns only GoExport's default runtime locations. Supplying an explicit runtime path opts that component out of managed repair. An explicit nonexistent path is still an argument error.
+
+`doctor`, `--help`, and `--version` never trigger dependency installation. `doctor` shares the managed-file health checks but remains diagnostic.
 
 ## `doctor`
 
@@ -41,11 +57,7 @@ This is the recommended recorder. `-id`/`--movie-id` is required.
 | `-r`, `--resolution WIDTHxHEIGHT` | `1280x720` | Requested recording output size. |
 | `--no-outro` | off | Do not append an outro. |
 | `--use-outro PATH` | bundled outro | Video to append after recording. |
-<<<<<<< HEAD
 | `--capture-backend {pyscap,obs}` | `pyscap` | Capture engine. OBS supports macOS 13+, Windows, and Linux/X11. |
-=======
-| `--capture-backend {pyscap,obs}` | `pyscap` | Capture engine. OBS is currently supported on macOS 13+. |
->>>>>>> e151b4e7082cd6c11b3ed130471760dc5b6a0f34
 | `--obs-host HOST` | `127.0.0.1` | OBS WebSocket host. |
 | `--obs-port PORT` | `4455` | OBS WebSocket port. |
 | `--obs-profile NAME` | `GoExport` | Persistent GoExport-owned OBS profile. |
@@ -91,8 +103,8 @@ Both video commands support these options:
 | `--flash-plugin-version VERSION` | platform default | Version sent to Chromium with the plugin. |
 | `--ffmpeg-path PATH` | bundled path | Existing FFmpeg executable. |
 
-The runtime path options also work with `doctor`, which makes them useful for testing an alternate browser or FFmpeg before an export.
+The runtime path options also work with `doctor`, which makes them useful for testing an alternate browser or FFmpeg before an export. GoExport never overwrites or repairs an explicitly selected external path.
 
 ## Exit behavior
 
-GoExport returns `0` on success, `1` on an unhandled command error, and `130` when cancelled with Ctrl+C. JSON-mode errors include the same code in their `error` event.
+GoExport returns `0` on success, `1` on a command error (including declined or unavailable dependency approval), and `130` when cancelled with Ctrl+C. JSON-mode errors include the same code in their `error` event.

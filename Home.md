@@ -9,7 +9,7 @@ There are two export pipelines:
 | **Record** | You want the movie exactly as it plays, including its normal audio and timing. | Recommended |
 | **Frame-by-frame export** | You have movie XML plus local UGC/theme assets and need locally rebuilt audio. | Alpha |
 
-Most people should use **Record** through the included GoExport GUI. The GUI is a launcher for the CLI's `record` command; it does not include its own browser, Flash player, capture backend, or encoder.
+Most people should use **Record** through the included GoExport GUI. The GUI is a launcher for the CLI's `record` command; it does not include its own browser, Flash player, capture backend, encoder, or runtime dependency installer. It launches the CLI with automatic approval so the CLI can selectively repair missing GoExport-managed components.
 
 ## Start here
 
@@ -19,7 +19,7 @@ Most people should use **Record** through the included GoExport GUI. The GUI is 
 4. Run `GoExport doctor` from the extracted folder.
 5. Open `GoExport-GUI` and choose a preset, enter a movie ID, and export.
 
-The bundled releases include the CLI, GUI, editable `config.toml` and `presets.toml`, Chromium, ChromeDriver, Flash, FFmpeg, resources, and license files. The browser and player are deliberately old because PPAPI Flash support was removed from newer Chromium releases.
+The bundled releases include the CLI, GUI, editable `config.toml` and `presets.toml`, Chromium, ChromeDriver, Flash, FFmpeg, resources, and license files. The browser and player are deliberately old because PPAPI Flash support was removed from newer Chromium releases. The CLI verifies those managed runtime files before recording or exporting and can repair missing or incomplete components without redownloading healthy ones.
 
 ## Documentation
 

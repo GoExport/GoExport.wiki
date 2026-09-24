@@ -3,12 +3,16 @@
 Place `--json` before a GoExport command to reserve stdout for newline-delimited JSON. Human-readable logs and debug output are written to stderr instead.
 
 ```sh
-./GoExport --json record -id MOVIE_ID -out exports/movie --no-outro
-./GoExport --json export -id MOVIE_ID -xml movie.xml -ugc ugc -as theme-assets
+./GoExport --json -y record -id MOVIE_ID -out exports/movie --no-outro
+./GoExport --json -y export -id MOVIE_ID -xml movie.xml -ugc ugc -as theme-assets
 ./GoExport --json doctor
 ```
 
-This is the interface used by GoExport-GUI. It is also suitable for scripts and other launchers.
+This is the interface used by GoExport-GUI. It is also suitable for scripts and other launchers. The GUI always supplies both `--json` and `-y` so a missing managed runtime can be repaired without an interactive prompt.
+
+For unattended `record` and `export` operations, use `--json -y` together. If a required managed component is missing or broken and `-y` is absent, GoExport emits one JSON `error` event and exits nonzero instead of reading from stdin. Installer progress and diagnostics do not print arbitrary text to stdout; stdout remains JSON Lines only.
+
+`doctor` does not need `-y` because it diagnoses the environment without installing or repairing anything.
 
 ## Events
 
@@ -36,7 +40,7 @@ import json
 import subprocess
 
 process = subprocess.Popen(
-    ["./GoExport", "--json", "record", "-id", "MOVIE_ID", "--no-outro"],
+    ["./GoExport", "--json", "-y", "record", "-id", "MOVIE_ID", "--no-outro"],
     stdout=subprocess.PIPE,
     stderr=subprocess.PIPE,
     text=True,

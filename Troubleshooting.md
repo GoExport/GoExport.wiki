@@ -17,7 +17,15 @@ Keep the GUI and CLI in the same release folder. The GUI searches beside itself,
 
 ### Doctor reports missing Chromium, ChromeDriver, Flash, FFmpeg, or resources
 
-You likely moved one executable out of the archive or have a partial source checkout. Re-extract the full release. For source use, run:
+You likely moved one executable out of the archive or have a partial source checkout. `doctor` is diagnostic and never repairs the machine automatically.
+
+For a normal CLI operation, GoExport can repair its managed runtime locations. Run the command interactively and approve the single repair prompt, or approve it in advance:
+
+```sh
+./GoExport -y record -id MOVIE_ID
+```
+
+For source and release-build preparation, run:
 
 ```sh
 python -m pip install -r requirements.txt
@@ -27,9 +35,32 @@ python main.py doctor
 
 If you intentionally use alternate binaries, pass their paths to `doctor` using `--chrome-path`, `--chromedriver-path`, `--flash-plugin-path`, and `--ffmpeg-path` before using those same overrides for recording.
 
+GoExport does not overwrite an explicit alternate path. If that path does not exist, correct the argument rather than expecting the managed default to be installed in its place.
+
+### GoExport says it cannot prompt for dependency installation
+
+The process has no usable interactive terminal, or it is running in `--json` mode. Re-run the operation with the global option before the command:
+
+```sh
+./GoExport -y record -id MOVIE_ID
+./GoExport --json -y record -id MOVIE_ID
+```
+
+The second form is intended for GUI, CI, and other machine callers. It keeps stdout as newline-delimited JSON and sends diagnostics to stderr.
+
+### A dependency download or extraction failed
+
+Read the reported HTTP, archive, or verification error and retry after correcting network or disk-space problems. GoExport prepares downloads in a temporary location and does not replace the managed destination until the prepared component passes its local checks. A failed repair should therefore leave an existing working installation available.
+
 ### Linux doctor reports missing Chromium libraries
 
-Install the named system packages using your distribution's package manager, then run doctor again. GoExport obtains the missing library names by running `ldd` against its bundled Chromium; the exact package names differ between distributions.
+Install the named system packages using your distribution's package manager, then run doctor again. GoExport obtains the missing library names by running `ldd` against its bundled Chromium; the exact package names differ between distributions. GoExport deliberately does not run `apt`, `dnf`, `pacman`, or another package manager for you.
+
+### The Linux AppImage starts but cannot find GoExport
+
+Keep `GoExport-GUI-x86_64.AppImage` in the same extracted release folder as the `GoExport` CLI. The GUI resolves “beside the application” from the outer AppImage file, not its temporary mount. For a custom layout, set `GOEXPORT_EXECUTABLE` to the absolute CLI path.
+
+If the AppImage itself cannot initialize Qt, verify that it is executable and that the host provides the fundamental libraries expected by AppImage and Qt. Do not add startup-time `sudo apt install` commands; report the missing host library and distribution instead.
 
 ## Player and server errors
 

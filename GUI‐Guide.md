@@ -1,6 +1,8 @@
 # GUI Guide
 
-GoExport-GUI is a small PyQt6 application that launches the CLI recorder in JSON mode. It is designed for normal exports; it does **not** expose the alpha frame-by-frame `export` command.
+GoExport-GUI is a small PyQt6 application that launches the CLI recorder as `GoExport --json -y record ...`. It is designed for normal exports; it does **not** expose the alpha frame-by-frame `export` command.
+
+The ownership boundary is intentional: the GUI owns Qt, QtWebEngine, presets, and desktop packaging. The CLI owns Chromium, ChromeDriver, Pepper Flash, FFmpeg, and future GoExport runtime components. The GUI never duplicates download URLs or runs a separate runtime installer.
 
 ## Before you begin
 
@@ -18,6 +20,8 @@ GoExport-GUI is a small PyQt6 application that launches the CLI recorder in JSON
 5. Watch the progress and, if needed, open the details log.
 
 The application offers a cancel action while a recording is running. It first requests normal process termination, then force-closes GoExport if it has not exited after three seconds.
+
+If a GoExport-managed runtime file was removed or damaged, the GUI's CLI process repairs it automatically because the GUI supplies `-y`. Existing healthy components are left untouched. Installation diagnostics appear in the details log, while structured progress remains on the JSON stdout channel used by the GUI.
 
 ## Browse for an ID
 
@@ -49,6 +53,14 @@ The Advanced section maps directly to the `record` command.
 | Logging | `--verbose` | Adds debug detail to the log. |
 | Runtime paths | `--chrome-path`, etc. | Leave blank to use GoExport's bundled default. |
 
+An explicit runtime path is treated as an external user choice. The CLI validates it but does not replace or repair it. Leave a runtime field blank when you want GoExport to manage its default bundled location.
+
+## Linux AppImage
+
+Linux releases provide `GoExport-GUI-x86_64.AppImage`. The AppImage contains the GUI's PyInstaller-collected Qt and QtWebEngine runtime, but it does not contain the separately packaged GoExport CLI or the CLI's `bin/` directory. Keep the AppImage beside `GoExport`, `bin/`, and `resources/` in the extracted release folder.
+
+The AppImage prefers an editable `presets.toml` beside it. If that file is absent, it uses its bundled default presets. Fundamental host components such as libc remain system-provided, and neither the GUI nor the CLI runs `sudo apt install` or another distribution package manager during startup.
+
 ## How the GUI finds GoExport
 
 The GUI looks for the platform executable in this order:
@@ -57,6 +69,8 @@ The GUI looks for the platform executable in this order:
 2. Beside the GUI executable.
 3. In a `GoExport/` folder beside the GUI executable.
 4. In `dist/GoExport-GUI/` beneath the GUI's application folder.
+
+When launched as an AppImage, “beside the GUI executable” means beside the `.AppImage` file, not inside its temporary mounted filesystem.
 
 For example, in PowerShell you can point a source-run GUI at a release CLI:
 

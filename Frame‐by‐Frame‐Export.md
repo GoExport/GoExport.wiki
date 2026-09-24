@@ -11,7 +11,7 @@ Use it only when you have the movie XML and the corresponding UGC/theme asset fo
 - The movie XML file for that movie.
 - An existing UGC asset directory.
 - An existing theme-assets directory. This is the folder containing the assets under the theme ID `3a981f5cb2739137`, not merely its parent server folder.
-- Working Chromium, Flash, ChromeDriver, and FFmpeg. Run `doctor` first.
+- Working Chromium, Flash, ChromeDriver, and FFmpeg. Run `doctor` first. The `export` command verifies GoExport's managed defaults and can install or repair them after interactive approval, or non-interactively when global `-y` appears before `export`.
 
 ## Command
 

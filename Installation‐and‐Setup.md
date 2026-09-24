@@ -9,7 +9,7 @@ Keep these items together:
 ```text
 GoExport/
 ├── GoExport or GoExport.exe
-├── GoExport-GUI or GoExport-GUI.exe
+├── GoExport-GUI.exe, GoExport-GUI, or GoExport-GUI-x86_64.AppImage
 ├── bin/
 ├── resources/
 ├── config.toml
@@ -39,7 +39,31 @@ The doctor command checks Python packages when applicable, the Chromium, ChromeD
 5. Choose an output name and location.
 6. Select **Export** and leave the application open until it finishes.
 
-The GUI invokes `GoExport --json record ...`, so its progress bar reflects the same recording, muxing, outro, and finalization stages as the CLI.
+The GUI invokes `GoExport --json -y record ...`, so its progress bar reflects the same recording, muxing, outro, and finalization stages as the CLI. The GUI does not download Chromium, ChromeDriver, Flash, or FFmpeg itself; it delegates that work to the CLI.
+
+## Automatic runtime dependency bootstrap
+
+GoExport manages four downloadable runtime components in its default `bin/` locations:
+
+- Chromium 87
+- ChromeDriver
+- Pepper Flash
+- FFmpeg
+
+Before `record` or `export` starts, the CLI performs a quick local verification of the components required by that command. It distinguishes a healthy installation from a completely missing component and an incomplete or damaged one. A healthy release continues immediately without downloading anything.
+
+If a managed component needs installation or repair in an interactive terminal, GoExport shows the affected components once and asks for confirmation. Approve automatically with the global option before the command:
+
+```sh
+./GoExport -y record -id MOVIE_ID
+./GoExport --yes export -id MOVIE_ID -xml movie.xml -ugc ugc -as theme-assets
+```
+
+Non-interactive callers must use `-y` or `--yes`; GoExport exits with an explanation instead of waiting for input. The GUI supplies this option automatically.
+
+Only affected managed components are repaired. Downloads and extraction happen in temporary locations, and a prepared component is verified before it replaces the managed destination. Explicit `--chrome-path`, `--chromedriver-path`, `--flash-plugin-path`, and `--ffmpeg-path` values are external overrides: GoExport validates them as user input and does not replace them.
+
+`doctor` remains read-only. It reports managed files as healthy, missing, or broken and also checks host requirements. In particular, missing Linux shared libraries are operating-system concerns: GoExport reports them but never runs `apt`, `dnf`, `pacman`, or another system package manager.
 
 ## Run from source
 
@@ -61,7 +85,7 @@ python main.py doctor
 python main.py --help
 ```
 
-The dependency script downloads a PPAPI-capable Chromium 87 build, a matching ChromeDriver where needed, FFmpeg, and the platform Flash plugin into `bin/`. It replaces the Chromium and FFmpeg directories, so do not store unrelated files there.
+The dependency script is a non-interactive developer/build wrapper around the same dependency manager used by the CLI. It downloads a PPAPI-capable Chromium 87 build, a matching ChromeDriver where needed, FFmpeg, and the platform Flash plugin into `bin/`. Healthy components are left untouched; components selected for repair may replace their managed directories, so do not store unrelated files there.
 
 To run the GUI from its submodule checkout:
 
@@ -81,7 +105,9 @@ Run `GoExport.exe doctor` before first use. GoExport asks Windows to use physica
 
 ### Linux
 
-The capture backend is X11. GoExport attempts to start an Xvfb display for its browser and recording session; if that fails it falls back to the current `DISPLAY`. Install the shared libraries reported by `doctor` and make sure X11 or Xvfb is available. A Wayland-only session is not a supported recording path.
+The release uses `GoExport-GUI-x86_64.AppImage` for the GUI. It contains the PyInstaller-collected Qt and QtWebEngine runtime and uses an adjacent `presets.toml` when available, with bundled defaults as a fallback. Keep the AppImage beside the CLI so it can find `GoExport` through the standard AppImage launch path.
+
+The capture backend is X11. GoExport attempts to start an Xvfb display for its browser and recording session; if that fails it falls back to the current `DISPLAY`. Install the shared libraries reported by `doctor` and make sure X11 or Xvfb is available. A Wayland-only session is not a supported recording path. Core host components such as libc and Chromium's required system libraries remain system-provided.
 
 ### macOS
 
