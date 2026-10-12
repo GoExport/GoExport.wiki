@@ -57,7 +57,9 @@ This is the recommended recorder. `-id`/`--movie-id` is required.
 | `-r`, `--resolution WIDTHxHEIGHT` | `1280x720` | Requested recording output size. |
 | `--no-outro` | off | Do not append an outro. |
 | `--use-outro PATH` | bundled outro | Video to append after recording. |
-| `--capture-backend {pyscap,obs}` | `pyscap` | Capture engine. OBS supports macOS 13+, Windows, and Linux/X11. |
+| `--capture-backend {capturekit,obs}` | `capturekit` | Capture engine. CaptureKit supports Windows and Linux/X11; OBS is the macOS option. |
+| `--capturekit-audio {process,system,none}` | `process` | Capture Chromium audio, all system output, or no audio. Microphone capture is never enabled. |
+| `--capturekit-encoder NAME` | `auto` | CaptureKit H.264 encoder selection. |
 | `--obs-host HOST` | `127.0.0.1` | OBS WebSocket host. |
 | `--obs-port PORT` | `4455` | OBS WebSocket port. |
 | `--obs-profile NAME` | `GoExport` | Persistent GoExport-owned OBS profile. |

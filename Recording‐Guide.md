@@ -6,7 +6,7 @@ By default, it records at 1280×720 and 24 fps, writes an MP4, and appends `reso
 
 ## Optional OBS backend
 
-OBS Studio can be used instead of PyScap on macOS 13+, Windows, and Linux/X11.
+CaptureKit records the owned Chromium window and its process audio by default on Windows and Linux/X11. OBS Studio is the supported alternative on macOS and remains available on Windows and Linux/X11.
 Start OBS, enable its WebSocket server, grant any operating-system capture
 permission, and provide the password through `GOEXPORT_OBS_PASSWORD`:
 

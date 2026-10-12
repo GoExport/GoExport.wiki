@@ -35,7 +35,11 @@ owner_id = "{user_id}"
 asset_owner = "users/{user_id}"
 
 [recording]
-backend = "pyscap"
+backend = "capturekit"
+
+[capturekit]
+audio = "process"
+encoder = "auto"
 
 [obs]
 host = "127.0.0.1"
@@ -55,7 +59,9 @@ Use the correct path separators and executable/plugin names for your operating s
 | `[browser]` | `chrome`, `chromedriver`, `ffmpeg`, `electron` | Paths are non-empty strings; relative paths resolve from the GoExport folder. `electron` is boolean. |
 | `[flash]` | `plugin_path`, `plugin_version` | Non-empty string path/version. |
 | `[replacements]` | aliases | Every alias name starts with a letter or `_` and then uses only letters, numbers, or `_`. Values are strings. |
-| `[recording]` | `backend` | `pyscap` (default) or `obs`. OBS supports macOS 13+, Windows, and Linux/X11. |
+| `[recording]` | `backend` | `capturekit` (default) or `obs`. CaptureKit supports Windows and Linux/X11. |
+| `[capturekit]` | `audio` | `process` (Chromium only), `system`, or `none`. |
+| `[capturekit]` | `encoder` | CaptureKit encoder name; `auto` validates hardware encoders before software fallback. |
 | `[obs]` | `host`, `port`, `profile`, `scene_collection` | WebSocket connection and persistent GoExport-owned resource names. Put the password in `GOEXPORT_OBS_PASSWORD`; it is not read from TOML. |
 
 An invalid TOML document, wrong value type, unsupported video format, or invalid replacement name stops GoExport at startup with a configuration error. `doctor` is a quick way to check the effective runtime paths after editing.

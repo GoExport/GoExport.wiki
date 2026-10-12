@@ -38,6 +38,6 @@ The bundled releases include the CLI, GUI, editable `config.toml` and `presets.t
 
 - GoExport supports Windows, Linux x64, and Intel macOS x64 release builds. Apple Silicon is not a native release target.
 - On macOS, the operating system must grant screen-recording permission. Window capture is still platform-sensitive and should be considered experimental.
-- On Linux, recording uses PyScap's X11 backend. A working X11 display and/or Xvfb is required; Wayland-only setups are not a supported capture path.
+- CaptureKit is the default recorder on Windows and Linux. Linux uses GoExport's private Xvfb/X11 display; Wayland-only capture is unsupported. Use OBS on macOS.
 - `record` captures system audio. A silent recording can be caused by the host audio stack or capture backend, not necessarily by the movie itself.
 - This project is for exporting content you are permitted to access and render.

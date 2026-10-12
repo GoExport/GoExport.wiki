@@ -89,7 +89,7 @@ Every `{name}` must be either a runtime field (`{user_id}` or `{movie_id}`) or a
 
 ### `This platform does not support screen capture`
 
-The PyScap backend could not initialize. On Linux, make sure an X11 display or Xvfb is available; GoExport sets `SCAP_BACKEND=x11`. On macOS, grant screen-recording permission. Re-run `doctor` and include verbose logs in an issue if the platform should be supported.
+If CaptureKit cannot initialize, run `doctor` for capability details. On Linux, install Xvfb and ensure X11/XComposite support is available; GoExport passes its private display directly to CaptureKit. If process audio is unavailable, explicitly choose `--capturekit-audio system` or `none` after reviewing the privacy tradeoff. CaptureKit does not support macOS; use `--capture-backend obs` there.
 
 ### macOS reports screen-capture permission denied
 
