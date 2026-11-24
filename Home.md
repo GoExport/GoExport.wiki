@@ -17,7 +17,8 @@ Most people should use **Record** through the included GoExport GUI. The GUI is 
 2. Extract the entire archive. Do not move only `GoExport` or `GoExport.exe`.
 3. Start Wrapper Offline or the compatible server you plan to use.
 4. Run `GoExport doctor` from the extracted folder.
-5. Open `GoExport-GUI` and choose a preset, enter a movie ID, and export.
+5. Open `GoExport-GUI` and choose a preset, enter a movie ID, and select **Export Video**.
+6. Optional: register `goexport://` links so web pages and other applications can start an export ([URL Protocol](URL‐Protocol)).
 
 The bundled releases include the CLI, GUI, editable `config.toml` and `presets.toml`, Chromium, ChromeDriver, Flash, FFmpeg, resources, and license files. The browser and player are deliberately old because PPAPI Flash support was removed from newer Chromium releases. The CLI verifies those managed runtime files before recording or exporting and can repair missing or incomplete components without redownloading healthy ones.
 
@@ -30,14 +31,16 @@ The bundled releases include the CLI, GUI, editable `config.toml` and `presets.t
 - [Configuration](Configuration)
 - [GUI Presets and Browser Picker](GUI‐Presets‐and‐Browser‐Picker)
 - [Frame-by-Frame Export](Frame‐by‐Frame‐Export)
+- [Browser Verification](Browser‐Verification)
+- [URL Protocol](URL‐Protocol)
 - [Automation and JSON Output](Automation‐and‐JSON‐Output)
 - [Troubleshooting](Troubleshooting)
 - [Development and Releases](Development‐and‐Releases)
 
 ## Important expectations
 
-- GoExport supports Windows, Linux x64, and Intel macOS x64 release builds. Apple Silicon is not a native release target.
-- On macOS, the operating system must grant screen-recording permission. Window capture is still platform-sensitive and should be considered experimental.
-- CaptureKit is the default recorder on Windows and Linux. Linux uses GoExport's private Xvfb/X11 display; Wayland-only capture is unsupported. Use OBS on macOS.
-- `record` captures system audio. A silent recording can be caused by the host audio stack or capture backend, not necessarily by the movie itself.
+- Releases are published for Windows x64 and Linux x64. macOS has no release build and is not currently supported; running from source on macOS is experimental and needs the OBS backend and screen-recording permission.
+- CaptureKit is the default recorder on Windows and Linux. Linux uses GoExport's private Xvfb/X11 display; Wayland-only capture is unsupported.
+- By default `record` captures only the audio of GoExport's own Chromium. System audio or no audio can be selected instead. A silent recording can be caused by the host audio stack or capture backend, not necessarily by the movie itself.
+- Cloudflare and Anubis challenges are completed in GoExport's own browser, with your help when needed ([Browser Verification](Browser‐Verification)).
 - This project is for exporting content you are permitted to access and render.

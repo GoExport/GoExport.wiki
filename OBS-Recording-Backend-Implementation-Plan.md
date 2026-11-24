@@ -1,6 +1,8 @@
 # OBS Recording Backend Implementation Plan
 
-Status: design only; no application code is implemented by this document.
+> **Historical design document.** The OBS backend described here has been implemented, and PyScap has since been replaced by CaptureKit as the default recorder. References below to PyScap and to the code layout are out of date. For current behaviour see the [Recording Guide](Recording‐Guide#optional-obs-backend) and [CLI Reference](CLI‐Reference#record).
+
+Status (original): design only; no application code is implemented by this document.
 
 ## 1. Purpose and motivation
 

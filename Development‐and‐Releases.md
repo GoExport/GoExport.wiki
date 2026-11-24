@@ -6,9 +6,18 @@ This page is for contributors working from the `2.x` GoExport source branch and 
 
 | Path | Purpose |
 | --- | --- |
-| `main.py`, `goexport/cli.py` | CLI entry point, command parsing, logging, and dispatch. |
+| `main.py`, `goexport/cli.py` | CLI entry point: parses once, sets up Rich logging, bootstraps declared runtime dependencies, and dispatches the commands registered in `goexport/commands/__init__.py`. |
 | `goexport/commands/record.py` | WYSIWYG recording command. |
 | `goexport/commands/export.py` | Alpha frame-by-frame command. |
+| `goexport/commands/doctor.py` | Read-only environment diagnostics. |
+| `goexport/commands/components.py` | `status`, `install`, and `uninstall` for system components. |
+| `goexport/commands/handle_url.py` | `handle-url`: validates a `goexport://` request, confirms it, and runs `record`. |
+| `goexport/helpers.py`, `goexport/config.py`, `goexport/configuration/` | Shared player options, argument validators and confirmation; defaults, platform paths, and `config.toml` loading. |
+| `goexport/reporting.py` | Human and JSON Lines command reporting (`Reporter`). |
+| `goexport/components/` | System components (currently the URL protocol): status model, launcher resolution, `ProtocolComponent`, and per-platform backends in `platforms/` (Windows registry, Linux XDG, macOS Launch Services). |
+| `goexport/url_request.py` | Parser and validator for `goexport://` URLs. |
+| `goexport/services/challenge.py`, `verification.py`, `window_presenter.py`, `vnc.py` | Cloudflare/Anubis detection, verification pauses, showing the Chromium window (Windows) or the Linux VNC viewer. |
+| `goexport/services/recording_backends/` | CaptureKit and OBS recording backends. |
 | `goexport/services/browser.py` | Selenium, Chromium, Flash permission, display, and capture-target setup. |
 | `goexport/services/recorder.py` | Playback coordination, capture timestamps, audio alignment, muxing, and cleanup. |
 | `goexport/services/ffmpeg.py` | Video/audio encoders, muxer, and outro concatenation. |
@@ -50,7 +59,20 @@ To add another managed runtime component:
 3. register any installation ordering or invalidation relationship; and
 4. add its identifier only to commands that actually require it.
 
+The Chromium 87 and ChromeDriver downloads are pinned; the FFmpeg URLs use moving "latest" release endpoints and are not reproducibly pinned. `requirements.txt` holds the pinned Python runtime/build set; development tools stay in `requirements-dev.txt`.
+
 Keep download URLs, verification rules, and installation behavior out of the GUI and the wrapper script. Installer changes must preserve custom runtime overrides, JSON stdout, and working installations when preparation fails.
+
+## Component management architecture
+
+System components are changes GoExport makes to the operating system on request, such as the `goexport://` registration. They are separate from runtime dependencies, which live in GoExport's own `bin/` folder.
+
+- `ProtocolComponent` (`goexport/components/protocol.py`) is the only code that decides a registration's state (`installed`, `not_installed`, `stale`, `error`, `unsupported`) and which actions are allowed. `plan_install`/`plan_uninstall` let the CLI decide whether to ask before calling `install`/`uninstall`, which verify their result.
+- Platform backends implement `inspect()`, `install(launcher)` and `uninstall()` and take their OS access (registry, command runner, Launch Services) as constructor arguments so tests can use fakes.
+- Every registration carries a GoExport ownership marker and its launcher; anything without the marker is reported as a conflict and never changed.
+- The CLI commands in `goexport/commands/components.py` are the only interface. The GUI runs them with `--json` and reads `result` events; it must never contain registry, XDG or Launch Services code.
+
+To add a component, implement the same `status()`/`plan_install()`/`plan_uninstall()`/`install()`/`uninstall()` methods, register its identifier in `goexport/components/__init__.py` (`COMPONENT_IDS`, `get_component`), add `install`/`uninstall` subparsers in `commands/components.py`, and add tests with faked OS access. Expose only operations GoExport can perform safely and whose results it owns.
 
 ## Verify changes
 
@@ -58,13 +80,26 @@ Run the relevant checks before opening a pull request:
 
 ```sh
 python -m unittest discover -s tests -v
-python3 -m unittest tests.test_macos_capture_diagnostic -v
 python -m ruff check goexport scripts tests main.py
 python -m ruff format --check goexport scripts tests main.py
 python -m mypy
 python -m compileall -q goexport scripts tests main.py
 python -m pip check
 ```
+
+Mypy checks annotated code and ignores missing third-party stubs; it is not strict checking of every service method.
+
+Run the GUI tests from the submodule with `cd gui && python -m unittest discover -s tests -v` (they use Qt's offscreen platform).
+
+No normal test changes the real registry, MIME associations, or Launch Services. Opt-in tests are enabled with environment variables:
+
+| Variable | Enables |
+| --- | --- |
+| `GOEXPORT_PROTOCOL_INTEGRATION=1` | A Windows `winreg` round trip under a temporary `HKCU\Software\GoExport-test-*` key, removed afterwards. It does not touch `goexport://`. |
+| `GOEXPORT_VNC_INTEGRATION=1` | Linux VNC viewer integration tests (needs the bundled `bin/vnc` tools and Xvfb). |
+| `GOEXPORT_BROWSER_TESTS=1` | Chromium verification tests against local fixtures. |
+
+To try the URL protocol end to end, use a throwaway user account or VM, then run `install protocol`, open a `goexport://` link, and `uninstall protocol`.
 
 FFmpeg integration tests skip when the configured FFmpeg executable is absent. They exercise frame/audio decoding, silent export audio, and outro concatenation when available. Test capture changes on their target operating systems: native platform behavior cannot be fully covered by synthetic unit tests.
 
@@ -90,17 +125,18 @@ The GUI must be placed beside a matching GoExport CLI release/runtime to perform
 
 ## Release process
 
-The root repository workflow triggers on tags matching `v2.*.*`. It:
+The root repository workflow (`.github/workflows/build_and_release.yml`) runs on tags matching `v2.*.*` and can be started manually. It:
 
-1. Checks out the root project with submodules.
-2. Builds on Windows, Ubuntu 22.04, and Intel macOS.
-3. Downloads runtime dependencies, then ad-hoc signs the macOS Flash plugin.
-4. Builds the CLI and GUI with PyInstaller.
-5. On Linux, builds and smoke-checks `GoExport-GUI-x86_64.AppImage`.
-6. Packages each platform archive with CLI, platform GUI artifact, `bin/`, `resources/`, `config.toml`, `presets.toml`, README, and LICENSE.
-7. Creates or updates the GitHub Release using the matching `CHANGELOG.md` section.
+1. Checks out the root project with submodules and writes the tag to `version.txt`.
+2. Builds on Windows (`windows-latest`) and Ubuntu 22.04. There is no macOS build.
+3. Downloads runtime dependencies with `scripts/download_dependencies.py`.
+4. On Linux, bundles and smoke-tests the x11vnc/TigerVNC verification viewer (`scripts/bundle_linux_vnc.py`) and collects its GPL/LGPL sources.
+5. Runs the verification unit tests.
+6. Builds the CLI and GUI with PyInstaller, smoke-tests `GoExport --help`, and on Linux builds and launches `GoExport-GUI-x86_64.AppImage` under Xvfb.
+7. Packages `GoExport-windows-x64.zip` and `GoExport-linux-x64.tar.gz` with the CLI, GUI, `bin/`, `resources/`, `config.toml`, `presets.toml`, README, and LICENSE, plus `GoExport-linux-vnc-sources.tar.gz`.
+8. For tags, creates the GitHub Release from the matching `CHANGELOG.md` section (tags containing `b` are pre-releases) and announces full releases on Discord.
 
-The produced macOS artifact is Intel x64. It is not an Apple Silicon native build.
+The GUI submodule has its own tag workflow that also builds an Intel macOS GUI executable; the root release does not ship it.
 
 ## Submodule workflow
 

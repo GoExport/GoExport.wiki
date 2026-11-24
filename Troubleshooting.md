@@ -101,7 +101,7 @@ macOS window capture remains experimental. Close other GoExport/Chromium windows
 
 ### Linux recording opens but captures the wrong/blank area
 
-GoExport uses the X11 display as its capture target because the X11 backend does not enumerate windows. Let it start its virtual display where possible, avoid switching displays during an export, and make sure `DISPLAY` points to the intended X11 session when Xvfb cannot start.
+CaptureKit captures GoExport's Chromium window on its private Xvfb display. When XComposite window capture is unavailable it captures that display's region instead; `doctor` reports which applies. Install Xvfb so GoExport can start its own display, avoid switching displays during an export, and make sure `DISPLAY` points to the intended X11 session when Xvfb cannot start.
 
 ### `Capture WIDTHxHEIGHT is smaller than requested output WIDTHxHEIGHT`
 
@@ -109,11 +109,27 @@ The capture backend produced fewer physical pixels than requested. Choose a lowe
 
 ### Video has no audio or A/V timing is off
 
-GoExport requests system audio from the capture backend and aligns the first audio buffer to the video timestamp. Verify that the host audio stack is running and that the movie itself produces system audio. Linux PipeWire/Pulse configurations and virtual machines can introduce latency. Test a short recording at the default 1280×720/24 fps, retain the temporary `.video.mkv`/`.audio.wav` files after a failure, and include logs rather than assuming FFmpeg caused it.
+By default CaptureKit records only the audio of GoExport's Chromium (`--capturekit-audio process`). If application audio capture is unavailable, GoExport stops with an explanation; choose `--capturekit-audio system` (everything on the default output device, including other applications) or `none`, or the matching **Audio capture** setting in the GUI. Verify that the host audio stack is running and that the movie itself produces sound. Linux PipeWire/Pulse configurations and virtual machines can introduce latency. Test a short recording at the default 1280×720/24 fps, retain the temporary `.video.mkv`/`.audio.wav` files after a failure, and include logs rather than assuming FFmpeg caused it.
 
 ### Recording stops too early or too late
 
 The player exposes start/stop markers, but a native capture read can already have queued frames when a marker is seen. A small boundary difference is a known limitation. Verify the movie timeline and player compatibility before filing an issue.
+
+## Browser verification
+
+### Verification timed out or was refused
+
+Complete the check in the Chromium window (Windows) or the GoExport verification viewer (Linux) before the timeout, or raise it with `--verification-timeout` (`0` waits indefinitely). Cloudflare can refuse or endlessly repeat challenges for GoExport's Chromium 87; this is reported as unsupported or a timeout and cannot be worked around. See [Browser Verification](Browser‐Verification).
+
+### The Linux verification viewer does not appear
+
+The viewer needs a graphical X11 or XWayland desktop and the bundled `bin/vnc` tools. Run `doctor` to check them. On a headless server, use `--no-interactive-verification` to fail immediately instead of waiting.
+
+## URL protocol
+
+### goexport:// links do nothing, or the registration is stale
+
+Run `GoExport status protocol`. Install or repair it with `GoExport install protocol`, or use **Advanced ▸ Manage components…** in the GUI. A stale registration means GoExport was moved after registering. See [URL Protocol troubleshooting](URL‐Protocol#troubleshooting) for conflicts with other applications and platform-specific problems.
 
 ## Output and FFmpeg
 

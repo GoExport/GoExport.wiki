@@ -1,6 +1,6 @@
 # Recording Guide
 
-`record` is GoExport's recommended WYSIWYG workflow. It opens the configured server in a temporary Flash-enabled Chromium window, injects the player page, captures playback and system audio, then uses FFmpeg to create the requested container.
+`record` is GoExport's recommended WYSIWYG workflow. It opens the configured server in a temporary Flash-enabled Chromium window, injects the player page, records playback and audio, then uses FFmpeg to create the requested container. By default CaptureKit records only that Chromium's audio; `--capturekit-audio system` records everything on the default output device and `none` records silent video.
 
 By default, it records at 1280×720 and 24 fps, writes an MP4, and appends `resources/outro.mp4`.
 
@@ -23,7 +23,10 @@ currently supported because portal selection is interactive. The backend
 creates a persistent GoExport-owned profile and scene collection and restores
 the user's previous selections during normal cleanup. These resources are
 intentionally never automatically deleted. OBS is optional and is not bundled
-or launched by GoExport.
+or launched by GoExport. Add `--obs-force-profile` only when you want GoExport
+to take over an existing profile and scene collection that are not marked as
+GoExport's. OBS writes its temporary MKV beside the requested output, and
+GoExport removes it after successful post-processing.
 
 ## Basic command
 
@@ -46,11 +49,11 @@ The output extension is added if it is absent. For example, `-out exports/demo` 
 
 ## What happens during a recording
 
-1. GoExport starts Chromium with the configured Pepper Flash plugin.
-2. It opens the configured Wrapper URL, enables Flash for that site, injects the movie player, and waits until the player is ready.
-3. It creates a capture target with the cursor and capture highlight disabled.
-4. It starts capture before player playback, then ignores frames received before `player.play()` returns.
-5. It stops at the page's recording-stop marker, muxes the captured video and audio, and optionally appends the outro.
+1. GoExport starts Chromium with the configured Pepper Flash plugin (on Linux, inside its private Xvfb display).
+2. It opens the configured server URL, completes any Cloudflare or Anubis verification ([Browser Verification](Browser‐Verification)), enables Flash for that site, injects the movie player, and waits until the player is ready.
+3. It binds the capture backend to its uniquely titled Chromium window.
+4. It starts recording paused and resumes immediately before `player.play()`.
+5. It stops at the page's playback-stop marker, muxes the captured video and audio, and optionally appends the outro.
 
 Temporary files are stored beside the requested output as `<name>.video.mkv` and `<name>.audio.wav`. They are removed after success. If a recording fails after capture begins, GoExport keeps available temporary files so they can help diagnose the failure.
 
@@ -92,8 +95,13 @@ Flashvars use `NAME=VALUE&NAME=VALUE` syntax. If a name appears more than once, 
 ## Recording limits
 
 - The capture size must be at least the requested output size. GoExport crops to the requested size; it does not upscale a smaller capture.
-- Audio/video alignment is based on native capture timestamps. The recorder pads or trims initial audio to align it to video, but backend latency can still affect difficult host configurations.
-- The stop boundary is the first frame retrieved after the player stop marker is observed. Exact marker-to-frame alignment is not guaranteed.
-- On Linux, capture is from the X11 display rather than an enumerated browser window. On Windows and macOS it locates the browser window, with macOS window identity handled specially around fullscreen.
+- CaptureKit owns frame pacing and audio/video synchronization. Backend latency can still affect difficult host configurations, and exact alignment between the stop marker and the last frame is not guaranteed.
+- Windows and Linux capture the owned Chromium window, cropped to its physical-pixel viewport. On Linux, GoExport's private Xvfb display is used and, only when XComposite window capture is unavailable, that display's region is captured instead.
+- CaptureKit does not support Wayland-only sessions or macOS. Use the OBS backend on macOS.
+- Recording without captured audio muxes a silent audio track into the requested container.
 
-For options not shown here, use [CLI Reference](CLI‐Reference). For GUI use, see [GUI Guide](GUI‐Guide).
+## Start a recording from a link
+
+After registering the URL protocol, a link such as `goexport://record?movie_id=MOVIE_ID` starts this same command after you confirm it in a terminal. See [URL Protocol](URL‐Protocol).
+
+For options not shown here, use [CLI Reference](CLI‐Reference#record). For GUI use, see [GUI Guide](GUI‐Guide).
